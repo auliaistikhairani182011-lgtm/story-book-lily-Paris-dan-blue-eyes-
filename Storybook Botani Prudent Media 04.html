@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prudent Media 04 — Storybook Botani Digital</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Playfair Display (Storybook Serif) & Plus Jakarta Sans (Clean Modern Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- QRCode.js untuk generate QR Code tajam dan dapat dipindai -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            prudent: {
+              navy: '#122647',
+              dark: '#0B172A',
+              paper: '#FAF8F3',
+              cream: '#F3EFE6',
+              sage: '#2E6F40',
+              sky: '#1E6BB8',
+            }
+          },
+          boxShadow: {
+            'book': '0 20px 45px -15px rgba(18, 38, 71, 0.14), 0 4px 12px -2px rgba(18, 38, 71, 0.06)',
+            'card': '0 10px 30px -10px rgba(18, 38, 71, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F7F9;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(30, 107, 184, 0.06) 0px, transparent 50%),
+        linear-gradient(to right, rgba(18, 38, 71, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(18, 38, 71, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: #122647;
+    }
+
+    /* Tekstur dan efek halaman buku cerita */
+    .storybook-page {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FAF8F3 100%);
+      position: relative;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    /* Garis lipatan buku di sisi kiri pada layar desktop */
+    @media (min-width: 1024px) {
+      .book-spine::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 28px;
+        background: linear-gradient(to right, rgba(18,38,71,0.08), rgba(18,38,71,0.02) 45%, transparent);
+        border-top-left-radius: 1.5rem;
+        border-bottom-left-radius: 1.5rem;
+        pointer-events: none;
+        z-index: 10;
+      }
+    }
+
+    /* Animasi transisi halaman */
+    @keyframes pageTurnIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-page {
+      animation: pageTurnIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Drop cap untuk paragraf pembuka storybook */
+    .drop-cap::first-letter {
+      float: left;
+      font-family: 'Playfair Display', serif;
+      font-size: 3.35rem;
+      line-height: 0.85;
+      padding-top: 4px;
+      padding-right: 10px;
+      padding-bottom: 2px;
+      font-weight: 700;
+    }
+
+    /* Styling khusus saat mencetak label QR Code */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 20px;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-prudent-navy selection:text-white">
+
+  <!-- ========================================================= -->
+  <!-- HEADER & BRANDING (PRUDENT MEDIA 04)                      -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Logo Kustom SVG Huruf 'P' Gradasi + Nama Prudent Media 04 -->
+      <button onclick="navigateTo('cover')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-11 h-11 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-center p-1.5 shadow-xs group-hover:scale-105 transition-transform">
+          <!-- Custom SVG Logo 'P' Terinspirasi dari PruMedia / PrudentMedia -->
+          <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Prudent Media 04">
+            <defs>
+              <linearGradient id="pTopGrad" x1="25" y1="15" x2="95" y2="45" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#06B6D4" />
+                <stop offset="55%" stop-color="#0284C7" />
+                <stop offset="100%" stop-color="#1D4ED8" />
+              </linearGradient>
+              <linearGradient id="pCurveGrad" x1="80" y1="15" x2="75" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#BEF264" />
+                <stop offset="50%" stop-color="#22C55E" />
+                <stop offset="100%" stop-color="#047857" />
+              </linearGradient>
+              <linearGradient id="pMidGrad" x1="35" y1="75" x2="85" y2="55" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F97316" />
+                <stop offset="100%" stop-color="#FACC15" />
+              </linearGradient>
+              <linearGradient id="pTailGrad" x1="15" y1="108" x2="45" y2="75" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#DC2626" />
+                <stop offset="50%" stop-color="#EA580C" />
+                <stop offset="100%" stop-color="#F59E0B" />
+              </linearGradient>
+            </defs>
+            <!-- Lengkungan Utama Kanan (Hijau-Lime) -->
+            <path d="M58 15 H76 C97 15 107 32 103 52 C99 71 84 82 64 82 H55 C69 82 79 70 81 53 C83 36 73 24 58 15 Z" fill="url(#pCurveGrad)"/>
+            <!-- Bagian Atas (Cyan-Biru) -->
+            <path d="M36 15 H64 C77 15 85 26 84 39 C72 34 55 33 27 33 L36 15 Z" fill="url(#pTopGrad)"/>
+            <!-- Lengkungan Tengah (Oranye-Kuning) -->
+            <path d="M35 76 C41 61 52 55 68 55 H82 C79 71 68 82 52 82 H32 L35 76 Z" fill="url(#pMidGrad)"/>
+            <!-- Ekor Bawah Kiri (Merah-Oranye) -->
+            <path d="M16 106 L28 82 H46 L34 106 H16 Z" fill="url(#pTailGrad)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-prudent-navy">Prudent Media 04</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Botani
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Storybook Botani & Ensiklopedia Tanaman</p>
+        </div>
+      </button>
+
+      <!-- Navigasi Cepat Antar Bab -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full py-1" aria-label="Navigasi Bab Storybook">
+        <button id="nav-cover" onclick="navigateTo('cover')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap">
+          Sampul
+        </button>
+        <button id="nav-lily-paris" onclick="navigateTo('lily-paris')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Bab 1: Lily Paris
+        </button>
+        <button id="nav-blue-eyes" onclick="navigateTo('blue-eyes')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+          Bab 2: Blue Eyes
+        </button>
+        <button id="nav-qr-hub" onclick="navigateTo('qr-hub')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 border border-slate-200">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+          </svg>
+          <span>Barcode & QR</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- BANNER NOTIFIKASI DEEP-LINK (MUNCUL SAAT SCAN QR)          -->
+  <!-- ========================================================= -->
+  <div id="scan-banner" class="hidden bg-prudent-navy text-white px-4 py-2.5 shadow-md transition-all">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-400/20 text-emerald-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"/>
+          </svg>
+        </span>
+        <span id="scan-banner-text" class="font-medium">Anda memindai QR Code tanaman.</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="navigateTo('qr-hub')" class="underline text-sky-300 hover:text-white font-semibold cursor-pointer">
+          Lihat Semua QR Code
+        </button>
+        <button onclick="closeScanBanner()" class="text-slate-300 hover:text-white p-1 cursor-pointer" aria-label="Tutup notifikasi">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOAST MESSAGE BOX (PENGGANTI ALERT)                       -->
+  <!-- ========================================================= -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-prudent-navy text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-sm">
+      <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></div>
+      <p id="toast-message" class="text-xs sm:text-sm font-medium"></p>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- KONTEN UTAMA (STORYBOOK CONTAINER)                        -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ======================================================= -->
+    <!-- HALAMAN 0: SAMPUL UTAMA (COVER STORYBOOK)               -->
+    <!-- ======================================================= -->
+    <section id="view-cover" class="view-section animate-page">
+      <!-- Hero Header Terinspirasi Gaya Bersih Prudent Media 04 -->
+      <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs text-xs font-semibold text-slate-600 mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>2 Koleksi Tanaman Terverifikasi • QR Code Aktif</span>
+        </div>
+        
+        <h1 class="font-serif text-3xl sm:text-5xl font-bold text-prudent-navy tracking-tight leading-tight mb-3">
+          Storybook Botani <span class="italic font-normal text-emerald-700">Prudent Media 04</span>
+        </h1>
+        
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
+          Jelajahi kisah, morfologi, dan panduan perawatan koleksi tanaman hias kami. Setiap tanaman memiliki <strong class="text-prudent-navy">Barcode / QR Code unik</strong> yang langsung membuka halaman ceritanya masing-masing.
+        </p>
+
+        <!-- Pencarian Cepat Tanaman -->
+        <div class="relative max-w-md mx-auto">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <input 
+            type="text" 
+            id="plant-search" 
+            oninput="filterPlants(this.value)"
+            placeholder="Cari tanaman (misal: Lily Paris, Blue Eyes, pembersih udara)..." 
+            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm text-prudent-navy placeholder-slate-400 shadow-xs focus:outline-none focus:ring-2 focus:ring-prudent-navy/20 focus:border-prudent-navy transition-all"
+          />
+        </div>
+      </div>
+
+      <!-- Kartu Buku Cerita (Daftar Bab Tanaman) -->
+      <div id="plant-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-10">
+        
+        <!-- KARTU BAB 1: LILY PARIS -->
+        <article data-keywords="lily paris chlorophytum comosum spider plant pembersih udara daun pita putih hijau afrika selatan" class="plant-card storybook-page rounded-3xl border border-slate-200/90 shadow-book overflow-hidden flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300">
+          <div>
+            <!-- Ilustrasi SVG Artistik Lily Paris -->
+            <div class="relative h-56 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-amber-50/60 border-b border-slate-100 flex items-center justify-center overflow-hidden p-4">
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 backdrop-blur-xs text-xs font-bold text-emerald-800 border border-emerald-200/80 shadow-2xs">
+                BAB I • HALAMAN 01
+              </span>
+              <span class="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold">
+                Indoor & Pembersih Udara
+              </span>
+
+              <!-- Ilustrasi Vektor Botani Lily Paris -->
+              <svg viewBox="0 0 260 190" class="w-56 h-44 drop-shadow-md group-hover:scale-105 transition-transform duration-500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Bayangan Bawah -->
+                <ellipse cx="130" cy="172" rx="52" ry="8" fill="#122647" fill-opacity="0.08"/>
+                <!-- Daun Melengkung Belakang -->
+                <path d="M128 122 C105 70 60 55 32 82 C62 72 98 85 124 125 Z" fill="#15803D"/>
+                <path d="M132 122 C155 68 202 55 228 84 C198 72 162 85 136 125 Z" fill="#166534"/>
+                <!-- Daun Pita Utama dengan Garis Krem/Putih -->
+                <path d="M126 124 C95 52 45 48 18 96 C48 68 88 72 122 126 Z" fill="#22C55E"/>
+                <path d="M125 124 C96 60 50 56 26 91 C52 67 89 72 123 125 Z" fill="#FEFCE8"/>
+                
+                <path d="M134 124 C165 50 215 48 242 98 C212 68 172 72 138 126 Z" fill="#22C55E"/>
+                <path d="M135 124 C164 58 210 56 234 92 C208 67 171 72 137 125 Z" fill="#FEFCE8"/>
+
+                <!-- Daun Tengah Tegak -->
+                <path d="M130 124 C118 65 112 32 126 16 C134 38 134 75 132 124 Z" fill="#16A34A"/>
+                <path d="M130 124 C122 70 118 40 126 23 C131 42 132 76 131 124 Z" fill="#FFFBEB"/>
+
+                <!-- Tangkai Sulur & Anakan (Spiderette) -->
+                <path d="M135 120 C168 95 198 106 208 134" stroke="#65A30D" stroke-width="2.5" stroke-linecap="round"/>
+                <g transform="translate(196, 126)">
+                  <path d="M12 10 C4 2 -4 6 -6 14 C0 10 6 10 11 12 Z" fill="#22C55E"/>
+                  <path d="M12 10 C20 2 28 6 30 14 C24 10 18 10 13 12 Z" fill="#22C55E"/>
+                  <path d="M12 10 C10 18 6 24 2 26 C7 22 10 17 12 12 Z" fill="#FEFCE8"/>
+                  <circle cx="12" cy="10" r="2.5" fill="#84CC16"/>
+                </g>
+
+                <!-- Pot Terakota Modern -->
+                <path d="M96 124 H164 L156 168 C155 171 152 173 149 173 H111 C108 173 105 171 104 168 L96 124 Z" fill="#D97706"/>
+                <rect x="92" y="118" width="76" height="9" rx="4.5" fill="#B45309"/>
+              </svg>
+            </div>
+
+            <!-- Ringkasan Cerita -->
+            <div class="p-6 sm:p-7">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Chlorophytum comosum</p>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-prudent-navy mb-2.5">Lily Paris</h2>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                Sang penjaga udara bersih yang anggun dengan helaian daun pita hijau berpadu garis putih gading yang menjuntai lembut bagai air mancur botani.
+              </p>
+              <div class="flex flex-wrap gap-2 text-xs text-slate-600">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium">🌍 Afrika Selatan</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium">💧 Siram Sedang</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium">🌿 Mudah Dirawat</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Kartu -->
+          <div class="px-6 sm:px-7 pb-6 pt-2 flex flex-wrap items-center gap-2.5">
+            <button onclick="navigateTo('lily-paris')" class="flex-1 bg-prudent-navy hover:bg-prudent-dark text-white text-sm font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+              <span>Baca Cerita Bab 1</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </button>
+            <button onclick="navigateTo('qr-hub', 'lily-paris')" title="Lihat QR Code Khusus Lily Paris" class="p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 text-prudent-navy transition-colors cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+              </svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- KARTU BAB 2: BLUE EYES -->
+        <article data-keywords="blue eyes evolvulus glomeratus blue daze bunga biru langit matahari amerika selatan brasil polinator" class="plant-card storybook-page rounded-3xl border border-slate-200/90 shadow-book overflow-hidden flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300">
+          <div>
+            <!-- Ilustrasi SVG Artistik Blue Eyes -->
+            <div class="relative h-56 bg-gradient-to-br from-sky-50 via-blue-50/80 to-indigo-50/50 border-b border-slate-100 flex items-center justify-center overflow-hidden p-4">
+              <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 backdrop-blur-xs text-xs font-bold text-sky-800 border border-sky-200/80 shadow-2xs">
+                BAB II • HALAMAN 02
+              </span>
+              <span class="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-sky-600 text-white text-[11px] font-semibold">
+                Outdoor & Pencinta Matahari
+              </span>
+
+              <!-- Ilustrasi Vektor Botani Blue Eyes -->
+              <svg viewBox="0 0 260 190" class="w-56 h-44 drop-shadow-md group-hover:scale-105 transition-transform duration-500" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="130" cy="172" rx="52" ry="8" fill="#122647" fill-opacity="0.08"/>
+                
+                <!-- Rimbun Daun Hijau Keperakan -->
+                <path d="M130 126 C110 100 82 95 66 108" stroke="#4D7C0F" stroke-width="3" stroke-linecap="round"/>
+                <path d="M130 126 C150 98 178 94 196 108" stroke="#4D7C0F" stroke-width="3" stroke-linecap="round"/>
+                <path d="M130 126 C125 92 122 72 130 56" stroke="#4D7C0F" stroke-width="3" stroke-linecap="round"/>
+
+                <!-- Daun Oval Kecil -->
+                <ellipse cx="95" cy="108" rx="11" ry="6" transform="rotate(-20 95 108)" fill="#65A30D"/>
+                <ellipse cx="165" cy="108" rx="11" ry="6" transform="rotate(20 165 108)" fill="#65A30D"/>
+                <ellipse cx="116" cy="86" rx="10" ry="5.5" transform="rotate(-35 116 86)" fill="#84CC16"/>
+                <ellipse cx="144" cy="86" rx="10" ry="5.5" transform="rotate(35 144 86)" fill="#84CC16"/>
+                <ellipse cx="82" cy="118" rx="10" ry="5.5" transform="rotate(15 82 118)" fill="#4D7C0F"/>
+                <ellipse cx="178" cy="118" rx="10" ry="5.5" transform="rotate(-15 178 118)" fill="#4D7C0F"/>
+
+                <!-- Bunga Blue Eyes 1 (Atas Tengah) -->
+                <g transform="translate(130, 52)">
+                  <circle cx="0" cy="-12" r="11" fill="#0284C7"/>
+                  <circle cx="11" cy="-4" r="11" fill="#0EA5E9"/>
+                  <circle cx="7" cy="10" r="11" fill="#0284C7"/>
+                  <circle cx="-7" cy="10" r="11" fill="#0EA5E9"/>
+                  <circle cx="-11" cy="-4" r="11" fill="#38BDF8"/>
+                  <circle cx="0" cy="0" r="6" fill="#FFFFFF"/>
+                  <circle cx="0" cy="0" r="2.2" fill="#FACC15"/>
+                </g>
+
+                <!-- Bunga Blue Eyes 2 (Kiri) -->
+                <g transform="translate(72, 96) scale(0.85)">
+                  <circle cx="0" cy="-12" r="11" fill="#0284C7"/>
+                  <circle cx="11" cy="-4" r="11" fill="#38BDF8"/>
+                  <circle cx="7" cy="10" r="11" fill="#0EA5E9"/>
+                  <circle cx="-7" cy="10" r="11" fill="#0284C7"/>
+                  <circle cx="-11" cy="-4" r="11" fill="#38BDF8"/>
+                  <circle cx="0" cy="0" r="6" fill="#FFFFFF"/>
+                  <circle cx="0" cy="0" r="2.2" fill="#FACC15"/>
+                </g>
+
+                <!-- Bunga Blue Eyes 3 (Kanan) -->
+                <g transform="translate(188, 96) scale(0.85)">
+                  <circle cx="0" cy="-12" r="11" fill="#0EA5E9"/>
+                  <circle cx="11" cy="-4" r="11" fill="#0284C7"/>
+                  <circle cx="7" cy="10" r="11" fill="#38BDF8"/>
+                  <circle cx="-7" cy="10" r="11" fill="#0EA5E9"/>
+                  <circle cx="-11" cy="-4" r="11" fill="#0284C7"/>
+                  <circle cx="0" cy="0" r="6" fill="#FFFFFF"/>
+                  <circle cx="0" cy="0" r="2.2" fill="#FACC15"/>
+                </g>
+
+                <!-- Pot Keramik Putih-Biru Modern -->
+                <path d="M96 124 H164 L156 168 C155 171 152 173 149 173 H111 C108 173 105 171 104 168 L96 124 Z" fill="#1E3A8A"/>
+                <rect x="92" y="118" width="76" height="9" rx="4.5" fill="#1D4ED8"/>
+              </svg>
+            </div>
+
+            <!-- Ringkasan Cerita -->
+            <div class="p-6 sm:p-7">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">Evolvulus glomeratus</p>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-prudent-navy mb-2.5">Blue Eyes</h2>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                Permata biru langit yang selalu membuka kelopak matanya menyambut cahaya mentari pagi, menghadirkan ketenangan visual di taman maupun pot gantung.
+              </p>
+              <div class="flex flex-wrap gap-2 text-xs text-slate-600">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium">🌎 Amerika Selatan</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium">☀️ Matahari Penuh</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium">🦋 Ramah Lebah</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Kartu -->
+          <div class="px-6 sm:px-7 pb-6 pt-2 flex flex-wrap items-center gap-2.5">
+            <button onclick="navigateTo('blue-eyes')" class="flex-1 bg-prudent-navy hover:bg-prudent-dark text-white text-sm font-semibold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+              <span>Baca Cerita Bab 2</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </button>
+            <button onclick="navigateTo('qr-hub', 'blue-eyes')" title="Lihat QR Code Khusus Blue Eyes" class="p-3 rounded-xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50 text-prudent-navy transition-colors cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+              </svg>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Pesan Jika Pencarian Tidak Cocok -->
+      <div id="empty-search" class="hidden text-center py-12 px-4 bg-white rounded-3xl border border-slate-200 mb-10">
+        <p class="font-serif text-xl font-bold text-prudent-navy mb-1">Tanaman tidak ditemukan</p>
+        <p class="text-sm text-slate-500 mb-4">Coba kata kunci lain seperti "Lily Paris" atau "Blue Eyes".</p>
+        <button onclick="resetSearch()" class="px-4 py-2 rounded-xl bg-prudent-navy text-white text-xs font-semibold cursor-pointer">Tampilkan Semua</button>
+      </div>
+
+      <!-- Bagian Cara Kerja QR Code Terpisah (Terinspirasi dari Section "Cara Kerjanya" di Gambar 1) -->
+      <div class="bg-white/80 backdrop-blur-xs rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-card">
+        <div class="text-center max-w-xl mx-auto mb-6">
+          <h3 class="font-serif text-2xl font-bold text-prudent-navy">Cara Kerja Barcode & QR Terpisah</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Setiap tanaman memiliki kode pemindaian unik yang langsung menuju bab spesifiknya.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-slate-50/90 border border-slate-200/70">
+            <div class="w-9 h-9 rounded-xl bg-prudent-navy text-white flex items-center justify-center font-bold text-sm mb-3">1</div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">LANGKAH 1</p>
+            <h4 class="font-bold text-prudent-navy text-sm mb-1">Cetak Label QR Tanaman</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">Buka menu <strong>Barcode & QR</strong> untuk mengunduh atau mencetak stiker QR khusus Lily Paris dan Blue Eyes.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50/90 border border-slate-200/70">
+            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-3">2</div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">LANGKAH 2</p>
+            <h4 class="font-bold text-prudent-navy text-sm mb-1">Tempel pada Pot / Taman</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">Pasang masing-masing label barcode di dekat pot tanaman Lily Paris maupun hamparan tanaman Blue Eyes.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50/90 border border-slate-200/70">
+            <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold text-sm mb-3">3</div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">LANGKAH 3</p>
+            <h4 class="font-bold text-prudent-navy text-sm mb-1">Pindai Langsung ke Babnya</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">Saat dipindai kamera ponsel, tautan langsung membuka halaman cerita tanaman tersebut tanpa perlu mencari manual.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- HALAMAN 1: BAB 1 — LILY PARIS                           -->
+    <!-- ======================================================= -->
+    <section id="view-lily-paris" class="view-section hidden animate-page">
+      <div class="storybook-page book-spine rounded-3xl border border-slate-200/90 shadow-book overflow-hidden">
+        
+        <!-- Header Bab -->
+        <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white p-6 sm:p-10 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="max-w-xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-emerald-100 text-xs font-semibold mb-3">
+                <span>BAB I • ENSIKLOPEDIA BOTANI</span>
+              </div>
+              <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight mb-2">Lily Paris</h1>
+              <p class="font-serif italic text-lg sm:text-xl text-emerald-200 mb-4">Chlorophytum comosum (Liliaceae / Asparagaceae)</p>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">📍 Asal: Afrika Selatan</span>
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">🏷️ Julukan: Spider Plant / Airplane Plant</span>
+              </div>
+            </div>
+
+            <!-- Kartu Mini QR Code Khusus Lily Paris di Dalam Halaman Bab -->
+            <div class="bg-white text-prudent-navy p-4 rounded-2xl shadow-lg flex items-center gap-4 self-start md:self-center shrink-0">
+              <div id="mini-qr-lily" class="w-20 h-20 flex items-center justify-center bg-white"></div>
+              <div class="text-left">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">QR Langsung Bab 1</p>
+                <p class="font-bold text-sm text-prudent-navy">Lily Paris</p>
+                <button onclick="navigateTo('qr-hub', 'lily-paris')" class="mt-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer">
+                  Perbesar / Cetak →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Isi Storybook Bab 1 -->
+        <div class="p-6 sm:p-10 space-y-8">
+          
+          <!-- Narasi Cerita -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-7 space-y-4">
+              <h2 class="font-serif text-2xl font-bold text-prudent-navy border-b border-slate-200 pb-2">Kisah Sang Penjernih Udara</h2>
+              <p class="drop-cap text-slate-700 leading-relaxed text-base">
+                Di balik pesonanya yang sederhana, Lily Paris menyimpan kisah ketangguhan dari lembah-lembah pesisir Afrika Selatan. Ketika pertama kali diperkenalkan ke taman-taman botani Eropa pada abad ke-19, tanaman ini segera memikat hati para pencinta flora karena helaian daunnya yang melengkung anggun layaknya pita sutra hijau dengan garis putih gading di bagian tengahnya.
+              </p>
+              <p class="text-slate-700 leading-relaxed text-base">
+                Keunikan sejati Lily Paris terletak pada sulur-sulur panjangnya yang menjuntai ke bawah, melahirkan tunas-tunas mungil yang menyerupai laba-laba kecil yang sedang bergelantungan—itulah sebabnya dunia mengenalnya sebagai <em>Spider Plant</em>. Tidak hanya mempercantik sudut ruangan, tanaman ini juga dikenal luas melalui penelitian udara bersih sebagai penyaring alami polutan rumah tangga.
+              </p>
+            </div>
+
+            <!-- Kotak Fakta Singkat & Morfologi -->
+            <div class="lg:col-span-5 bg-emerald-50/70 rounded-2xl p-6 border border-emerald-200/80 space-y-4">
+              <h3 class="font-serif text-lg font-bold text-emerald-950 flex items-center gap-2">
+                <span>🔬</span> Karakteristik Morfologi
+              </h3>
+              <ul class="space-y-3 text-sm text-slate-700">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
+                  <div><strong>Daun Pita Melengkung:</strong> Panjang 20–45 cm, lebar 1–2,5 cm, bertekstur halus dengan variasi warna hijau segar dan garis putih krem (kultivar <em>Vittatum</em>).</div>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
+                  <div><strong>Akar Umbi Berdaging:</strong> Memiliki akar tebal berwarna putih yang mampu menyimpan cadangan air, membuatnya tahan terhadap kekeringan singkat.</div>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
+                  <div><strong>Bunga & Anakan (Spiderettes):</strong> Menghasilkan bunga putih kecil berbentuk bintang enam pada tangkai menjuntai yang kemudian tumbuh menjadi bibit tanaman baru.</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Panduan Perawatan Interaktif -->
+          <div>
+            <h3 class="font-serif text-2xl font-bold text-prudent-navy mb-4">Panduan Perawatan Lily Paris</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div class="text-2xl mb-2">🌤️</div>
+                <h4 class="font-bold text-sm text-prudent-navy mb-1">Pencahayaan</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Cahaya terang tidak langsung (teduh parsial). Hindari sinar matahari terik langsung agar ujung daun tidak gosong.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div class="text-2xl mb-2">💧</div>
+                <h4 class="font-bold text-sm text-prudent-navy mb-1">Penyiraman</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Siram 2–3 kali seminggu saat lapisan atas tanah mulai mengering. Gunakan air bersih rendah klorin.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div class="text-2xl mb-2">🪴</div>
+                <h4 class="font-bold text-sm text-prudent-navy mb-1">Media Tanam</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Campuran tanah gembur, sekam bakar, dan kompos dengan drainase baik agar akar umbi tidak membusuk.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div class="text-2xl mb-2">🍃</div>
+                <h4 class="font-bold text-sm text-prudent-navy mb-1">Manfaat Utama</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Menyerap karbon monoksida dan formaldehida di udara serta aman (tidak beracun) bagi hewan peliharaan.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigasi Halaman Bawah Buku -->
+          <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <button onclick="navigateTo('cover')" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-prudent-navy transition-colors cursor-pointer">
+              ← Kembali ke Sampul
+            </button>
+            <span class="text-xs font-serif italic text-slate-400">Halaman 01 dari 02 • Prudent Media 04</span>
+            <button onclick="navigateTo('blue-eyes')" class="px-5 py-2.5 rounded-xl bg-prudent-navy hover:bg-prudent-dark text-white text-sm font-semibold transition-colors cursor-pointer flex items-center gap-2">
+              <span>Lanjut ke Bab 2: Blue Eyes</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- HALAMAN 2: BAB 2 — BLUE EYES                            -->
+    <!-- ======================================================= -->
+    <section id="view-blue-eyes" class="view-section hidden animate-page">
+      <div class="storybook-page book-spine rounded-3xl border border-slate-200/90 shadow-book overflow-hidden">
+        
+        <!-- Header Bab -->
+        <div class="bg-gradient-to-r from-prudent-navy via-blue-900 to-sky-800 text-white p-6 sm:p-10 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="max-w-xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-sky-100 text-xs font-semibold mb-3">
+                <span>BAB II • ENSIKLOPEDIA BOTANI</span>
+              </div>
+              <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight mb-2">Blue Eyes</h1>
+              <p class="font-serif italic text-lg sm:text-xl text-sky-200 mb-4">Evolvulus glomeratus (Convolvulaceae)</p>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">📍 Asal: Brasil & Amerika Selatan</span>
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">🏷️ Julukan: Blue Daze / Dwarf Morning Glory</span>
+              </div>
+            </div>
+
+            <!-- Kartu Mini QR Code Khusus Blue Eyes di Dalam Halaman Bab -->
+            <div class="bg-white text-prudent-navy p-4 rounded-2xl shadow-lg flex items-center gap-4 self-start md:self-center shrink-0">
+              <div id="mini-qr-blue" class="w-20 h-20 flex items-center justify-center bg-white"></div>
+              <div class="text-left">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-sky-700">QR Langsung Bab 2</p>
+                <p class="font-bold text-sm text-prudent-navy">Blue Eyes</p>
+                <button onclick="navigateTo('qr-hub', 'blue-eyes')" class="mt-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer">
+                  Perbesar / Cetak →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Isi Storybook Bab 2 -->
+        <div class="p-6 sm:p-10 space-y-8">
+          
+          <!-- Narasi Cerita -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-7 space-y-4">
+              <h2 class="font-serif text-2xl font-bold text-prudent-navy border-b border-slate-200 pb-2">Tatapan Biru Langit di Taman Mentari</h2>
+              <p class="drop-cap text-slate-700 leading-relaxed text-base">
+                Berasal dari padang terbuka beriklim hangat di Brasil dan Paraguay, Blue Eyes hadir bagaikan kepingan langit cerah yang jatuh ke permukaan bumi. Nama ilmiahnya, <em>Evolvulus</em>, bermakna "tidak membelit"—membedakannya dari kerabatnya dalam keluarga <em>Morning Glory</em> karena tanaman ini tumbuh merumpun rendah dan menyebar rapi tanpa melilit tanaman lain.
+              </p>
+              <p class="text-slate-700 leading-relaxed text-base">
+                Setiap pagi ketika sinar matahari menyentuh dedaunannya yang berbulu halus keperakan, kuntum-kuntum bunga biru kobalt berdiameter sekitar 2 sentimeter serentak mekar. Bagian tengahnya yang berwarna putih bersih menyerupai bola mata yang berbinar lembut, menjadikannya daya tarik utama bagi kupu-kupu dan lebah taman sepanjang musim kemarau maupun penghujan.
+              </p>
+            </div>
+
+            <!-- Kotak Fakta Singkat & Morfologi -->
+            <div class="lg:col-span-5 bg-sky-50/80 rounded-2xl p-6 border border-sky-200/80 space-y-4">
+              <h3 class="font-serif text-lg font-bold text-sky-950 flex items-center gap-2">
+                <span>🔬</span> Karakteristik Morfologi
+              </h3>
+              <ul class="space-y-3 text-sm text-slate-700">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                  <div><strong>Mahkota Bunga Biru-Putih:</strong> Lima kelopak menyatu membentuk corong dangkal berwarna biru langit cerah dengan pusat putih kontras yang menutup saat malam tiba.</div>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                  <div><strong>Daun Oval Berbulu Halus:</strong> Daun kecil berbentuk bulat telur berwarna hijau keperakan karena lapisan trikoma halus yang membantu mengurangi penguapan air.</div>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                  <div><strong>Habitus Semak Rendah:</strong> Tumbuh setinggi 20–40 cm dengan cabang menjalar selebar 45–60 cm, ideal sebagai pembatas taman (border) maupun pot gantung.</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Panduan Perawatan Interaktif -->
+          <div>
+            <h3 class="font-serif text-2xl font-bold text-prudent-navy mb-4">Panduan Perawatan Blue Eyes</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div class="text-2xl mb-2">☀️</div>
+                <h4 class="font-bold text-sm text-prudent-navy mb-1">Cahaya Matahari</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Membutuhkan sinar matahari penuh (minimal 6 jam sehari) agar bunga mekar lebat dan warnanya tetap pekat.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div class="text-2xl mb-2">🚿</div>
+                <h4 class="font-bold text-sm text-prudent-navy mb-1">Penyiraman</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Tahan panas setelah mapan. Siram secara teratur saat cuaca terik, namun pastikan media tidak tergenang air.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div class="text-2xl mb-2">✂️</div>
+                <h4 class="font-bold text-sm text-prudent-navy mb-1">Pemangkasan</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Pangkas ringan ujung batang secara berkala untuk merangsang percabangan baru dan menjaga bentuk tetap rimbun.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+                <div class="text-2xl mb-2">🦋</div>
+                <h4 class="font-bold text-sm text-prudent-navy mb-1">Ekologi Taman</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">Sangat efektif sebagai penutup tanah (groundcover) pencegah erosi sekaligus mengundang penyerbuk alami.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigasi Halaman Bawah Buku -->
+          <div class="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+            <button onclick="navigateTo('lily-paris')" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-sm font-semibold text-prudent-navy transition-colors cursor-pointer">
+              ← Sebelumnya: Bab 1 Lily Paris
+            </button>
+            <span class="text-xs font-serif italic text-slate-400">Halaman 02 dari 02 • Prudent Media 04</span>
+            <button onclick="navigateTo('qr-hub')" class="px-5 py-2.5 rounded-xl bg-prudent-navy hover:bg-prudent-dark text-white text-sm font-semibold transition-colors cursor-pointer flex items-center gap-2">
+              <span>Buka Kartu QR Code</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- HALAMAN 3: PUSAT BARCODE & QR CODE TERPISAH             -->
+    <!-- ======================================================= -->
+    <section id="view-qr-hub" class="view-section hidden animate-page">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-prudent-navy mb-3">
+          <span>SISTEM IDENTIFIKASI TANAMAN TERPISAH</span>
+        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-prudent-navy mb-2">Kartu QR Code & Barcode Tanaman</h1>
+        <p class="text-sm text-slate-600">
+          Setiap kartu di bawah ini memiliki <strong>QR Code berbeda</strong> yang langsung mengarahkan pemindai ke halaman bab tanaman masing-masing. Anda dapat mengunduh gambar QR (PNG), mencetak label, atau menguji simulasi scan langsung.
+        </p>
+      </div>
+
+      <!-- Area yang dapat dicetak (Print Area) -->
+      <div id="print-area" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-8">
+        
+        <!-- KARTU QR 1: LILY PARIS -->
+        <div id="qr-card-lily-paris" class="bg-white rounded-3xl border-2 border-emerald-200 p-6 sm:p-8 shadow-book flex flex-col items-center text-center transition-all">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">KODE TANAMAN #PM04-01</span>
+          </div>
+          
+          <h2 class="font-serif text-2xl font-bold text-prudent-navy">Lily Paris</h2>
+          <p class="text-xs italic text-slate-500 mb-5">Chlorophytum comosum • Bab 1</p>
+
+          <!-- Wadah QR Code Asli Lily Paris -->
+          <div class="p-4 bg-white rounded-2xl border-2 border-dashed border-emerald-300 shadow-inner mb-4">
+            <div id="qrcode-lily-paris" class="w-48 h-48 flex items-center justify-center"></div>
+          </div>
+
+          <p class="text-[11px] font-mono bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg break-all max-w-full mb-5" id="url-display-lily"></p>
+
+          <!-- Tombol Aksi Khusus Lily Paris -->
+          <div class="w-full space-y-2.5 no-print">
+            <button onclick="simulateScan('lily-paris')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+              </svg>
+              <span>Simulasi Scan QR Lily Paris</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="downloadQR('lily-paris', 'QR-Lily-Paris-PrudentMedia04.png')" class="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-prudent-navy transition-colors cursor-pointer">
+                ⬇ Unduh PNG
+              </button>
+              <button onclick="copyPlantLink('lily-paris')" class="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-prudent-navy transition-colors cursor-pointer">
+                🔗 Salin Tautan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU QR 2: BLUE EYES -->
+        <div id="qr-card-blue-eyes" class="bg-white rounded-3xl border-2 border-sky-200 p-6 sm:p-8 shadow-book flex flex-col items-center text-center transition-all">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">KODE TANAMAN #PM04-02</span>
+          </div>
+          
+          <h2 class="font-serif text-2xl font-bold text-prudent-navy">Blue Eyes</h2>
+          <p class="text-xs italic text-slate-500 mb-5">Evolvulus glomeratus • Bab 2</p>
+
+          <!-- Wadah QR Code Asli Blue Eyes -->
+          <div class="p-4 bg-white rounded-2xl border-2 border-dashed border-sky-300 shadow-inner mb-4">
+            <div id="qrcode-blue-eyes" class="w-48 h-48 flex items-center justify-center"></div>
+          </div>
+
+          <p class="text-[11px] font-mono bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg break-all max-w-full mb-5" id="url-display-blue"></p>
+
+          <!-- Tombol Aksi Khusus Blue Eyes -->
+          <div class="w-full space-y-2.5 no-print">
+            <button onclick="simulateScan('blue-eyes')" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+              </svg>
+              <span>Simulasi Scan QR Blue Eyes</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="downloadQR('blue-eyes', 'QR-Blue-Eyes-PrudentMedia04.png')" class="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-prudent-navy transition-colors cursor-pointer">
+                ⬇ Unduh PNG
+              </button>
+              <button onclick="copyPlantLink('blue-eyes')" class="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-prudent-navy transition-colors cursor-pointer">
+                🔗 Salin Tautan
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Cetak Label QR -->
+      <div class="flex flex-wrap items-center justify-center gap-4 no-print">
+        <button onclick="window.print()" class="px-6 py-3 rounded-xl bg-prudent-navy hover:bg-prudent-dark text-white text-sm font-semibold shadow-sm transition-colors flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          <span>Cetak Kedua Label QR Code</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- FOOTER (PRUDENT MEDIA 04)                                 -->
+  <!-- ========================================================= -->
+  <footer class="bg-white border-t border-slate-200/80 py-6 px-4 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p class="font-semibold text-prudent-navy">© 2026 Prudent Media 04 — Storybook Botani Digital</p>
+      <p>Koleksi Terverifikasi: Lily Paris & Blue Eyes • Sistem QR Deep-Link Aktif</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC: NAVIGASI, DEEP-LINKING & QR GENERATOR   -->
+  <!-- ========================================================= -->
+  <script>
+    // Konfigurasi URL dasar untuk QR Code
+    function getBaseUrl() {
+      // Menggunakan origin + pathname agar bersih tanpa hash/query lama
+      const url = new URL(window.location.href);
+      return `${url.origin}${url.pathname}`;
+    }
+
+    function getPlantUrl(plantSlug) {
+      return `${getBaseUrl()}?tanaman=${plantSlug}#${plantSlug}`;
+    }
+
+    // State halaman aktif
+    let currentView = 'cover';
+
+    // Fungsi berpindah halaman storybook
+    function navigateTo(viewName, highlightPlant = null, isFromScan = false) {
+      currentView = viewName;
+
+      // Sembunyikan semua section
+      document.querySelectorAll('.view-section').forEach(section => {
+        section.classList.add('hidden');
+      });
+
+      // Tampilkan section target dengan ulangi animasi
+      const targetSection = document.getElementById(`view-${viewName}`);
+      if (targetSection) {
+        targetSection.classList.remove('hidden');
+        targetSection.classList.remove('animate-page');
+        void targetSection.offsetWidth; // trigger reflow untuk animasi mulus
+        targetSection.classList.add('animate-page');
+      }
+
+      // Perbarui styling tombol navigasi aktif
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-prudent-navy', 'text-white', 'shadow-xs');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+
+      const activeBtn = document.getElementById(`nav-${viewName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        activeBtn.classList.add('bg-prudent-navy', 'text-white', 'shadow-xs');
+      }
+
+      // Perbarui URL hash tanpa memuat ulang halaman
+      if (viewName === 'cover') {
+        history.replaceState(null, '', getBaseUrl());
+      } else {
+        history.replaceState(null, '', `${getBaseUrl()}#${viewName}`);
+      }
+
+      // Jika membuka QR Hub dengan sorotan tanaman tertentu
+      if (viewName === 'qr-hub' && highlightPlant) {
+        const card = document.getElementById(`qr-card-${highlightPlant}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.add('ring-4', highlightPlant === 'lily-paris' ? 'ring-emerald-400/50' : 'ring-sky-400/50');
+          setTimeout(() => {
+            card.classList.remove('ring-4', 'ring-emerald-400/50', 'ring-sky-400/50');
+          }, 2200);
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Tampilkan banner khusus jika dibuka via hasil scan QR Code
+      if (isFromScan && (viewName === 'lily-paris' || viewName === 'blue-eyes')) {
+        const banner = document.getElementById('scan-banner');
+        const bannerText = document.getElementById('scan-banner-text');
+        const plantLabel = viewName === 'lily-paris' 
+          ? 'Bab 1: Lily Paris (Chlorophytum comosum)' 
+          : 'Bab 2: Blue Eyes (Evolvulus glomeratus)';
+        bannerText.innerHTML = `Berhasil memindai QR Code! Anda langsung diarahkan ke <strong>${plantLabel}</strong>.`;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function closeScanBanner() {
+      document.getElementById('scan-banner').classList.add('hidden');
+    }
+
+    // Simulasi pemindaian QR Code dari dalam aplikasi
+    function simulateScan(plantSlug) {
+      showToast(`Memindai QR Code ${plantSlug === 'lily-paris' ? 'Lily Paris' : 'Blue Eyes'}...`);
+      setTimeout(() => {
+        navigateTo(plantSlug, null, true);
+      }, 350);
+    }
+
+    // Generate QR Code asli untuk Lily Paris dan Blue Eyes secara terpisah
+    function initQRCodes() {
+      const lilyUrl = getPlantUrl('lily-paris');
+      const blueUrl = getPlantUrl('blue-eyes');
+
+      // Tampilkan teks URL di kartu QR
+      document.getElementById('url-display-lily').textContent = lilyUrl;
+      document.getElementById('url-display-blue').textContent = blueUrl;
+
+      // QR Code Utama (Ukuran Besar untuk Scan & Cetak)
+      new QRCode(document.getElementById('qrcode-lily-paris'), {
+        text: lilyUrl,
+        width: 192,
+        height: 192,
+        colorDark: '#064E3B',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      new QRCode(document.getElementById('qrcode-blue-eyes'), {
+        text: blueUrl,
+        width: 192,
+        height: 192,
+        colorDark: '#122647',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      // QR Code Mini di Header masing-masing Bab
+      new QRCode(document.getElementById('mini-qr-lily'), {
+        text: lilyUrl,
+        width: 80,
+        height: 80,
+        colorDark: '#064E3B',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      new QRCode(document.getElementById('mini-qr-blue'), {
+        text: blueUrl,
+        width: 80,
+        height: 80,
+        colorDark: '#122647',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    // Mengunduh gambar QR Code (Canvas ke PNG)
+    function downloadQR(plantSlug, filename) {
+      const container = document.getElementById(`qrcode-${plantSlug}`);
+      const canvas = container.querySelector('canvas');
+      const img = container.querySelector('img');
+
+      let dataUrl = '';
+      if (canvas) {
+        dataUrl = canvas.toDataURL('image/png');
+      } else if (img && img.src) {
+        dataUrl = img.src;
+      }
+
+      if (dataUrl) {
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`Gambar QR Code (${filename}) berhasil diunduh.`);
+      }
+    }
+
+    // Menyalin tautan langsung ke clipboard
+    function copyPlantLink(plantSlug) {
+      const url = getPlantUrl(plantSlug);
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Tautan langsung ${plantSlug === 'lily-paris' ? 'Lily Paris' : 'Blue Eyes'} berhasil disalin!`);
+    }
+
+    // Filter pencarian pada halaman Sampul
+    function filterPlants(query) {
+      const q = query.toLowerCase().trim();
+      const cards = document.querySelectorAll('.plant-card');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const keywords = card.getAttribute('data-keywords') || '';
+        if (keywords.includes(q)) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      const emptyState = document.getElementById('empty-search');
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    function resetSearch() {
+      const input = document.getElementById('plant-search');
+      input.value = '';
+      filterPlants('');
+    }
+
+    // Notifikasi Toast
+    let toastTimeout;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-message');
+      msg.textContent = message;
+
+      box.classList.remove('translate-y-20', 'opacity-0');
+      box.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.remove('translate-y-0', 'opacity-100');
+        box.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+
+    // Deteksi Deep-Link otomatis saat halaman pertama dibuka (hasil scan QR Code)
+    function handleDeepLinkOnLoad() {
+      const params = new URLSearchParams(window.location.search);
+      const queryPlant = (params.get('tanaman') || '').toLowerCase();
+      const hashPlant = window.location.hash.replace('#', '').toLowerCase();
+
+      const target = queryPlant || hashPlant;
+
+      if (target === 'lily-paris') {
+        navigateTo('lily-paris', null, true);
+      } else if (target === 'blue-eyes') {
+        navigateTo('blue-eyes', null, true);
+      } else if (target === 'qr-hub') {
+        navigateTo('qr-hub');
+      } else {
+        navigateTo('cover');
+      }
+    }
+
+    // Dengarkan perubahan hash URL manual
+    window.addEventListener('hashchange', () => {
+      const hash = window.location.hash.replace('#', '').toLowerCase();
+      if (['cover', 'lily-paris', 'blue-eyes', 'qr-hub'].includes(hash) && hash !== currentView) {
+        navigateTo(hash, null, hash === 'lily-paris' || hash === 'blue-eyes');
+      }
+    });
+
+    // Inisialisasi saat DOM siap
+    window.addEventListener('DOMContentLoaded', () => {
+      initQRCodes();
+      handleDeepLinkOnLoad();
+    });
+  </script>
+</body>
+</html>
